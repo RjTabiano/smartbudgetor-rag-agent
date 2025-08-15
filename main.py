@@ -1,0 +1,70 @@
+"""Main application entry point."""
+
+import sys
+import uvicorn
+from app.core.config import settings, get_settings
+from app.core.logging import setup_logging, get_logger
+
+
+def validate_startup_requirements():
+    """Validate that all required configuration is available."""
+    try:
+        # This will raise an exception if required env vars are missing
+        get_settings()
+        return True
+    except Exception as e:
+        print(f"Configuration validation failed: {e}")
+        print("\nRequired environment variables:")
+        print("- GOOGLE_API_KEY: Your Google API key for Gemini models")
+        print("- PINECONE_API_KEY: Your Pinecone API key")
+        print("- PINECONE_INDEX_NAME: Name of your Pinecone index")
+        print("\nOptional environment variables:")
+        print("- RAG_NAMESPACE: Namespace for vector storage (default: prod-v1)")
+        print("- DEBUG: Enable debug mode (default: false)")
+        print("- LOG_LEVEL: Logging level (default: INFO)")
+        print("- PORT: Server port (default: 8001)")
+        return False
+
+
+def main():
+    """Run the application with startup validation."""
+    # Validate configuration before starting
+    if not validate_startup_requirements():
+        sys.exit(1)
+    
+    # Setup logging
+    setup_logging()
+    logger = get_logger(__name__)
+    
+    try:
+        logger.info(f"Starting {settings.app_name} v{settings.app_version}")
+        logger.info(f"Debug mode: {settings.debug}")
+        logger.info(f"Log level: {settings.log_level}")
+        # Use configurable port and host
+        port = getattr(settings, 'port', 8001)
+        host = getattr(settings, 'host', '127.0.0.1')
+        
+        logger.info(f"Server will be available at http://{host}:{port}")
+        logger.info(f"API documentation available at http://{host}:{port}/docs")
+        
+        # Run the server
+        uvicorn.run(
+            "app.main:app",
+            host=host,
+            port=port,
+            reload=settings.debug,
+            log_level=settings.log_level.lower(),
+            access_log=True,
+            server_header=False,  # Security: don't expose server info
+            date_header=False     # Security: don't expose date header
+        )
+        
+    except KeyboardInterrupt:
+        logger.info("Received shutdown signal, stopping server...")
+    except Exception as e:
+        logger.error(f"Failed to start server: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
