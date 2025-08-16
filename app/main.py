@@ -71,23 +71,69 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         debug=settings.debug,
-        description="RAG-powered AI chatbot backend for e-commerce customer support",
+        description="""
+        ## SmartBudgetor RAG Chatbot Backend API
+        
+        A powerful RAG (Retrieval-Augmented Generation) chatbot backend for SmartBudgetor.
+        
+        ### Features
+        - **PDF Document Ingestion**: Upload and process product documentation
+        - **Intelligent Chat**: Context-aware responses using Google Gemini models
+        - **Vector Search**: Efficient similarity search with Pinecone
+        - **Source Citations**: Responses include source references
+        - **Rate Limited**: Built-in protection against abuse
+        
+        ### Getting Started
+        1. Configure your API keys in environment variables
+        2. Upload PDF documents using the `/api/ingest` endpoint
+        3. Start chatting using the `/api/chat` endpoint
+        
+        ### Authentication
+        This API uses API key authentication. Ensure your `GOOGLE_API_KEY` and `PINECONE_API_KEY` 
+        are properly configured in your environment.
+        
+        ### Rate Limits
+        - Default: 100 requests per 60 seconds per client
+        - Health endpoints are exempt from rate limiting
+        
+        ### Error Handling
+        All endpoints return structured error responses with appropriate HTTP status codes.
+        """,
         lifespan=lifespan,
-        docs_url="/docs" if settings.debug else None,  # Disable docs in production
-        redoc_url="/redoc" if settings.debug else None,
-        openapi_url="/openapi.json" if settings.debug else None,
+        docs_url="/docs",  # Always enable docs for better developer experience
+        redoc_url="/redoc",
+        openapi_url="/openapi.json",
         contact={
-            "name": "E-commerce RAG Chatbot API",
-            "url": "https://github.com/your-org/ecommerce-rag-chatbot",
+            "name": "SmartBudgetor RAG Chatbot API Support",
+            "url": "https://github.com/RjTabiano/smartbudgetor-rag-agent",
+            "email": "tabianorj@gmail.com"
         },
         license_info={
             "name": "MIT License",
             "url": "https://opensource.org/licenses/MIT",
         },
         servers=[
-            {"url": "http://localhost:8000", "description": "Development server"},
-            {"url": "https://api.yourcompany.com", "description": "Production server"},
-        ] if settings.debug else []
+            {"url": f"http://localhost:{settings.port}", "description": "Development server"},
+            {"url": "", "description": "Production server"},
+        ],
+        openapi_tags=[
+            {
+                "name": "chat",
+                "description": "Chat operations for interacting with the RAG chatbot",
+            },
+            {
+                "name": "ingestion", 
+                "description": "Document ingestion operations for uploading and processing PDFs",
+            },
+            {
+                "name": "health",
+                "description": "Health check and system status endpoints",
+            },
+            {
+                "name": "system",
+                "description": "System information and statistics endpoints",
+            }
+        ]
     )
     
     # Add rate limiting middleware

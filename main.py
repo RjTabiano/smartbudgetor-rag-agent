@@ -10,19 +10,37 @@ def validate_startup_requirements():
     """Validate that all required configuration is available."""
     try:
         # This will raise an exception if required env vars are missing
-        get_settings()
+        settings = get_settings()
+        
+        # Additional validation checks
+        print("✓ Configuration validation passed")
+        print(f"✓ App: {settings.app_name} v{settings.app_version}")
+        print(f"✓ Debug mode: {settings.debug}")
+        print(f"✓ Port: {settings.port}")
+        print(f"✓ RAG namespace: {settings.rag_namespace}")
+        print(f"✓ Chunk configuration: size={settings.chunk_size}, overlap={settings.chunk_overlap}")
+        print(f"✓ Models: embedding={settings.embedding_model}, llm={settings.llm_model}")
+        print(f"✓ Rate limiting: {settings.rate_limit_requests} requests per {settings.rate_limit_window}s")
+        
         return True
     except Exception as e:
-        print(f"Configuration validation failed: {e}")
-        print("\nRequired environment variables:")
-        print("- GOOGLE_API_KEY: Your Google API key for Gemini models")
-        print("- PINECONE_API_KEY: Your Pinecone API key")
-        print("- PINECONE_INDEX_NAME: Name of your Pinecone index")
-        print("\nOptional environment variables:")
-        print("- RAG_NAMESPACE: Namespace for vector storage (default: prod-v1)")
-        print("- DEBUG: Enable debug mode (default: false)")
-        print("- LOG_LEVEL: Logging level (default: INFO)")
-        print("- PORT: Server port (default: 8001)")
+        print(f"❌ Configuration validation failed: {e}")
+        print("\n📋 Required environment variables:")
+        print("   GOOGLE_API_KEY      - Your Google API key for Gemini models")
+        print("   PINECONE_API_KEY    - Your Pinecone API key")
+        print("   PINECONE_INDEX_NAME - Name of your Pinecone index")
+        print("\n⚙️  Optional environment variables (with defaults):")
+        print("   RAG_NAMESPACE       - Namespace for vector storage (default: prod-v1)")
+        print("   DEBUG               - Enable debug mode (default: false)")
+        print("   LOG_LEVEL           - Logging level (default: INFO)")
+        print("   PORT                - Server port (default: 8001)")
+        print("   HOST                - Server host (default: 127.0.0.1)")
+        print("   CHUNK_SIZE          - Text chunk size (default: 1000)")
+        print("   CHUNK_OVERLAP       - Text chunk overlap (default: 150)")
+        print("   RETRIEVAL_K         - Number of chunks to retrieve (default: 5)")
+        print("   MAX_TOKENS          - Maximum tokens for LLM (default: 1000)")
+        print("   TEMPERATURE         - LLM temperature (default: 0.1)")
+        print("\n💡 Copy .env.example to .env and configure your API keys")
         return False
 
 

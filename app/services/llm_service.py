@@ -29,7 +29,7 @@ class LLMService:
     """Service for generating responses using Google Gemini LLM models."""
     
     # System prompt template with source citation formatting
-    SYSTEM_PROMPT_TEMPLATE = """You are ShopBot, an AI assistant for an e-commerce website.
+    SYSTEM_PROMPT_TEMPLATE = """You are ShopBot, an AI assistant for an SmartBudgetor website.
 
 Instructions:
 - Use ONLY the provided Context to answer customer questions

@@ -9,9 +9,11 @@ __pycache__/
 venv/
 .env/
 .env.*  # Ignore all .env files except .env.example
+.env
 
 # VS Code settings
 .vscode/
+.kiro/
 
 # OS files
 .DS_Store

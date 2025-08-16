@@ -41,10 +41,13 @@ def get_ingestion_service() -> IngestionService:
     "/chat",
     response_model=ChatResponse,
     status_code=status.HTTP_200_OK,
+    tags=["chat"],
+    summary="Chat with AI Assistant",
+    description="Send a message to the RAG-powered AI assistant and receive a contextual response",
     responses={
-        400: {"model": ValidationErrorResponse},
-        500: {"model": ExternalServiceErrorResponse},
-        502: {"model": ExternalServiceErrorResponse}
+        400: {"model": ValidationErrorResponse, "description": "Invalid request format or empty message"},
+        500: {"model": ExternalServiceErrorResponse, "description": "Internal server error"},
+        502: {"model": ExternalServiceErrorResponse, "description": "External AI service unavailable"}
     }
 )
 async def chat(
@@ -128,11 +131,14 @@ async def chat(
     "/ingest",
     response_model=IngestResponse,
     status_code=status.HTTP_200_OK,
+    tags=["ingestion"],
+    summary="Ingest PDF Document",
+    description="Upload and process a PDF document into the vector database for RAG queries",
     responses={
-        400: {"model": ValidationErrorResponse},
-        413: {"model": ValidationErrorResponse},
-        422: {"model": FileProcessingErrorResponse},
-        500: {"model": ExternalServiceErrorResponse}
+        400: {"model": ValidationErrorResponse, "description": "Invalid file format or empty file"},
+        413: {"model": ValidationErrorResponse, "description": "File too large (max 50MB)"},
+        422: {"model": FileProcessingErrorResponse, "description": "PDF processing failed"},
+        500: {"model": ExternalServiceErrorResponse, "description": "Vector storage or embedding service error"}
     }
 )
 async def ingest_document(
@@ -270,7 +276,10 @@ async def ingest_document(
 @router.get(
     "/health",
     response_model=dict,
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_200_OK,
+    tags=["health"],
+    summary="System Health Check",
+    description="Comprehensive health check for all system components including external services"
 )
 async def health_check(
     rag_service: RAGService = Depends(get_rag_service)
@@ -328,7 +337,10 @@ async def health_check(
 @router.get(
     "/stats",
     response_model=dict,
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_200_OK,
+    tags=["system"],
+    summary="System Statistics",
+    description="Get detailed system statistics including vector counts, namespaces, and configuration"
 )
 async def get_system_stats(
     namespace: Optional[str] = None,

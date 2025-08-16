@@ -10,10 +10,11 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
     # API Configuration
-    app_name: str = "E-commerce RAG Chatbot"
+    app_name: str = "SmartBudgetor RAG Chatbot"
     app_version: str = "1.0.0"
     debug: bool = False
     port: int = 8001  # Default to 8001 to avoid conflicts with common ports
+    host: str = "127.0.0.1"  # Default host for development
     
     # External Service API Keys
     google_api_key: str = Field(
@@ -127,7 +128,6 @@ def get_test_settings() -> Settings:
     """Get test settings with default values."""
     import os
     
-    # Set test environment variables if not already set
     test_defaults = {
         "GOOGLE_API_KEY": "test-google-api-key",
         "PINECONE_API_KEY": "test-pinecone-api-key", 
